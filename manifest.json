@@ -1,0 +1,1 @@
+{"name": "台灣小旅行", "short_name": "台灣小旅行", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#e8f6ff", "theme_color": "#06d6a0", "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"}]}

@@ -1,0 +1,110 @@
+<!DOCTYPE html><html lang="zh-TW"><head><meta charset="utf-8"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#06d6a0"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>台灣小旅行 進階版 Taiwan Quest</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:"PingFang TC","Noto Sans TC",sans-serif;background:#e8f6ff;color:#223}
+#app{max-width:560px;margin:auto;padding:14px;min-height:100vh}
+h1{text-align:center;margin:6px 0}.top{display:flex;justify-content:space-between;font-weight:700;font-size:18px}
+.card{background:#fff;border-radius:18px;padding:16px;margin:10px 0;box-shadow:0 3px 8px #0002;text-align:center}
+.map{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.city{border:0;border-radius:18px;padding:16px 6px;font-size:18px;color:#fff;cursor:pointer;box-shadow:0 3px 6px #0003}
+.city.lock{filter:grayscale(1);opacity:.5}.city b{display:block;font-size:34px}
+.big{font-size:64px}.han{font-size:48px;font-weight:700}.py{font-size:28px;color:#c0392b;font-weight:700}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button.o,button.main{border:0;border-radius:14px;padding:14px;font-size:22px;background:#ffd166;cursor:pointer;box-shadow:0 3px #c9a13a}
+button.main{background:#06d6a0;color:#fff;font-size:20px;margin:6px}button.o:active{transform:translateY(2px)}
+.ok{background:#8ee08e!important}.no{background:#ff8b8b!important}
+.bar{height:12px;background:#ccd;border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:#06d6a0}
+canvas{background:#fff;border:2px dashed #999;border-radius:12px;touch-action:none}
+.tile{display:inline-block;margin:4px;padding:10px 14px;background:#cde;border-radius:10px;font-size:24px;cursor:pointer}
+.slot{display:inline-block;min-width:60px;min-height:48px;margin:4px;border-bottom:3px solid #888;font-size:24px;color:#c0392b}
+small{color:#667}
+button{font-family:inherit}button:focus-visible{outline:3px solid #3a86ff;outline-offset:2px}button.o:disabled{cursor:default}
+.back,.skip{border:0;background:none;font:inherit;cursor:pointer;color:#223;padding:4px}.skip{font-size:14px;color:#667;text-decoration:underline}
+.tile{border:0}button.main.lv{display:block;width:100%;margin:8px 0}.lv:disabled{background:#bbb;cursor:default}.en{color:#667;margin:4px}.fb{font-size:18px;font-weight:700}
+@media(prefers-reduced-motion:reduce){.pulse{animation:none}}
+@keyframes pu{50%{r:22}}.pulse{animation:pu 1.2s infinite}</style></head><body><div id="app"><p style="text-align:center;padding:24px;line-height:1.8">遊戲還沒啟動。<br>如果一直停在這裡，請不要用檔案預覽開啟，改用 Safari 或 Chrome 打開。</p></div><script>
+window.onerror=m=>{document.getElementById('app').innerHTML='<p style="padding:24px">遊戲發生錯誤，請把這行訊息傳給我：<br>'+m+'</p>'};
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const C=[{"n": "淡水老街", "py": "Dànshuǐ Lǎojiē", "e": "🌅", "c": "#e76f51", "lo": 121.44, "la": 25.17, "w": [["牙刷", "yá shuā", "🪥", "Toothbrush"], ["毛巾", "máo jīn", "🧖", "Towel"], ["肥皂", "féi zào", "🧼", "Soap"], ["鏡子", "jìng zi", "🪞", "Mirror"], ["馬桶", "mǎ tǒng", "🚽", "Toilet"], ["浴缸", "yù gāng", "🛁", "Bathtub"], ["梳子", "shū zi", "🪮", "Comb"], ["衛生紙", "wèi shēng zhǐ", "🧻", "Toilet paper"], ["洗髮精", "xǐ fǎ jīng", "🧴", "Shampoo"], ["刮鬍刀", "guā hú dāo", "🪒", "Razor"]]}, {"n": "九份老街", "py": "Jiǔfèn Lǎojiē", "e": "🏮", "c": "#457b9d", "lo": 121.84, "la": 25.11, "w": [["筷子", "kuài zi", "🥢", "Chopsticks"], ["湯匙", "tāng chí", "🥄", "Spoon"], ["叉子", "chā zi", "🍴", "Fork"], ["盤子", "pán zi", "🍽️", "Plate (dishware)"], ["杯子", "bēi zi", "🥛", "Drinking glass"], ["茶壺", "chá hú", "🫖", "Teapot"], ["菜刀", "cài dāo", "🔪", "Kitchen knife"], ["平底鍋", "píng dǐ guō", "🍳", "Frying pan"], ["鹽巴", "yán bā", "🧂", "Salt"], ["冰塊", "bīng kuài", "🧊", "Ice cube"]]}, {"n": "太平山", "py": "Tàipíng Shān", "e": "🌲", "c": "#2a9d8f", "lo": 121.53, "la": 24.5, "w": [["床", "chuáng", "🛏️", "Bed"], ["椅子", "yǐ zi", "🪑", "Chair"], ["沙發", "shā fā", "🛋️", "Couch"], ["電視", "diàn shì", "📺", "Television set"], ["窗戶", "chuāng hù", "🪟", "Window"], ["門", "mén", "🚪", "Door"], ["電燈", "diàn dēng", "💡", "Electric light"], ["時鐘", "shí zhōng", "🕰️", "Clock"], ["鑰匙", "yào shi", "🔑", "Key (lock)"], ["掃把", "sào bǎ", "🧹", "Broom"]]}, {"n": "太魯閣", "py": "Tàilǔgé", "e": "⛰️", "c": "#8d5a97", "lo": 121.62, "la": 24.16, "w": [["衣服", "yī fú", "👕", "T-shirt"], ["褲子", "kù zi", "👖", "Trousers"], ["裙子", "qún zi", "👗", "Dress"], ["襪子", "wà zi", "🧦", "Sock"], ["鞋子", "xié zi", "👟", "Shoe"], ["帽子", "mào zi", "🧢", "Cap"], ["外套", "wài tào", "🧥", "Coat"], ["手套", "shǒu tào", "🧤", "Glove"], ["圍巾", "wéi jīn", "🧣", "Scarf"], ["眼鏡", "yǎn jìng", "👓", "Glasses"]]}, {"n": "雪霸公園", "py": "Xuěbà Gōngyuán", "e": "🏔️", "c": "#3a86ff", "lo": 121.2, "la": 24.45, "w": [["火山", "huǒ shān", "🌋", "Volcano"], ["起霧", "qǐ wù", "🌫️", "Fog"], ["星星", "xīng xīng", "⭐", "Star"], ["下雨", "xià yǔ", "🌧️", "Rain"], ["下雪", "xià xuě", "❄️", "Snow"], ["颱風", "tái fēng", "🌀", "Typhoon"], ["彩虹", "cǎi hóng", "🌈", "Rainbow"], ["閃電", "shǎn diàn", "⚡", "Lightning"], ["雲", "yún", "☁️", "Cloud"], ["地震", "dì zhèn", "🫨", "Earthquake"]]}, {"n": "高美濕地", "py": "Gāoměi Shīdì", "e": "🦀", "c": "#f4a261", "lo": 120.55, "la": 24.31, "w": [["狗", "gǒu", "🐶", "Dog"], ["貓", "māo", "🐱", "Cat"], ["鴨子", "yā zi", "🦆", "Duck"], ["兔子", "tù zi", "🐰", "Rabbit"], ["蜘蛛", "zhī zhū", "🕷️", "Spider"], ["蝸牛", "guā niú", "🐌", "Snail"], ["螞蟻", "mǎ yǐ", "🐜", "Ant"], ["蚊子", "wén zi", "🦟", "Mosquito"], ["蝦子", "xiā zi", "🦐", "Shrimp"], ["烏龜", "wū guī", "🐢", "Turtle"]]}, {"n": "日月潭", "py": "Rìyuè Tán", "e": "🚣", "c": "#e76f51", "lo": 120.92, "la": 23.86, "w": [["眼睛", "yǎn jīng", "👀", "Human eye"], ["耳朵", "ěr duo", "👂", "Ear"], ["鼻子", "bí zi", "👃", "Human nose"], ["嘴巴", "zuǐ bā", "👄", "Human mouth"], ["牙齒", "yá chǐ", "🦷", "Human tooth"], ["舌頭", "shé tou", "👅", "Tongue"], ["手", "shǒu", "✋", "Hand"], ["腳", "jiǎo", "🦶", "Foot"], ["心臟", "xīn zàng", "🫀", "Heart"], ["大腦", "dà nǎo", "🧠", "Human brain"]]}, {"n": "阿里山", "py": "Ālǐ Shān", "e": "🌸", "c": "#457b9d", "lo": 120.8, "la": 23.5, "w": [["蘋果", "píng guǒ", "🍎", "Apple"], ["梨子", "lí zi", "🍐", "Pear"], ["鳳梨", "fèng lí", "🍍", "Pineapple"], ["葡萄", "pú táo", "🍇", "Grape"], ["草莓", "cǎo méi", "🍓", "Strawberry"], ["檸檬", "níng méng", "🍋", "Lemon"], ["番茄", "fān qié", "🍅", "Tomato"], ["玉米", "yù mǐ", "🌽", "Maize"], ["紅蘿蔔", "hóng luó bo", "🥕", "Carrot"], ["洋蔥", "yáng cōng", "🧅", "Onion"]]}, {"n": "安平古堡", "py": "Ānpíng Gǔbǎo", "e": "🏰", "c": "#2a9d8f", "lo": 120.16, "la": 23.0, "w": [["筆記本", "bǐ jì běn", "📓", "Notebook"], ["蠟筆", "là bǐ", "🖍️", "Crayon"], ["剪刀", "jiǎn dāo", "✂️", "Scissors"], ["尺", "chǐ", "📏", "Ruler"], ["迴紋針", "huí wén zhēn", "📎", "Paper clip"], ["印表機", "yìn biǎo jī", "🖨️", "Printer (computing)"], ["耳機", "ěr jī", "🎧", "Headphones"], ["信封", "xìn fēng", "✉️", "Envelope"], ["地圖", "dì tú", "🗺️", "Map"], ["行事曆", "xíng shì lì", "📅", "Calendar"]]}, {"n": "佛光山", "py": "Fóguāng Shān", "e": "🛕", "c": "#8d5a97", "lo": 120.45, "la": 22.75, "w": [["醫生", "yī shēng", "🧑‍⚕️", "Physician"], ["護理師", "hù lǐ shī", "💉", "Nursing"], ["老師", "lǎo shī", "🧑‍🏫", "Teacher"], ["警察", "jǐng chá", "👮", "Police officer"], ["消防員", "xiāo fáng yuán", "🧑‍🚒", "Firefighter"], ["廚師", "chú shī", "🧑‍🍳", "Chef"], ["農夫", "nóng fū", "🧑‍🌾", "Farmer"], ["司機", "sī jī", "🚖", "Taxi driver"], ["郵差", "yóu chāi", "📮", "Mail carrier"], ["歌手", "gē shǒu", "🎤", "Singing"]]}, {"n": "三仙台", "py": "Sānxiāntái", "e": "🌉", "c": "#3a86ff", "lo": 121.41, "la": 23.12, "w": [["睡覺", "shuì jiào", "😴", "Sleep"], ["跑步", "pǎo bù", "🏃", "Running"], ["游泳", "yóu yǒng", "🏊", "Swimming"], ["唱歌", "chàng gē", "🎶", "Song"], ["跳舞", "tiào wǔ", "💃", "Dance"], ["畫畫", "huà huà", "🎨", "Painting"], ["煮飯", "zhǔ fàn", "🍲", "Cooking"], ["洗手", "xǐ shǒu", "🫧", "Hand washing"], ["購物", "gòu wù", "🛒", "Shopping"], ["拍照", "pāi zhào", "📷", "Photograph"]]}, {"n": "墾丁", "py": "Kěndīng", "e": "🏖️", "c": "#f4a261", "lo": 120.8, "la": 21.95, "w": [["護照", "hù zhào", "🛂", "Passport"], ["錢包", "qián bāo", "👛", "Wallet"], ["行李箱", "xíng lǐ xiāng", "🧳", "Suitcase"], ["飛機", "fēi jī", "✈️", "Airplane"], ["高鐵", "gāo tiě", "🚄", "Taiwan High Speed Rail"], ["紅綠燈", "hóng lǜ dēng", "🚦", "Traffic light"], ["加油站", "jiā yóu zhàn", "⛽", "Filling station"], ["醫院", "yī yuàn", "🏥", "Hospital"], ["銀行", "yín háng", "🏦", "Bank"], ["電梯", "diàn tī", "🛗", "Elevator"]]}];
+let S=JSON.parse(store.get('tqa3')||'{"stars":0,"done":0}');const $=document.getElementById('app');
+S.best=S.best||{};S.lv=S.lv||{};
+for(let i=0;i<S.done;i++)if(!S.lv[i]){S.lv[i]=3;for(let n=0;n<3;n++)S.best[i+'-'+n]=S.best[i]||5}
+const LV=['認識新朋友（一）','認識新朋友（二）','總複習挑戰'];
+const cityStars=i=>[0,1,2].reduce((t,n)=>t+(S.best[i+'-'+n]||0),0);
+const later=(f,ms)=>{const l=L,k=l&&l.k;setTimeout(()=>{if(l&&L===l&&l.k===k)f()},ms)};
+function quit(){if(confirm('要回地圖嗎？這一關的進度不會保留。'))home()}
+const save=()=>store.set('tqa3',JSON.stringify(S));
+function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='zh-TW';u.rate=.75;speechSynthesis.speak(u)}catch(e){}}
+const sh=a=>[...a].sort(()=>Math.random()-.5);
+const PH={};
+function pic(w,s){const u=WT[w[3]]||PH[w[0]],big=s=='l'?'width:100%;max-height:300px':'width:100%;height:130px';
+ if(!u)return `<div class=big style="font-size:${s=='l'?120:70}px">${w[2]}</div>`;
+ return `<img src="${u}" referrerpolicy="no-referrer" style="${big};object-fit:cover;border-radius:14px" onerror="this.outerHTML='<div class=big style=\\'font-size:90px\\'>${w[2]}</div>'">`}
+let WT=JSON.parse(store.get('tqawt')||'{}');
+async function loadWT(){const ts=[...new Set(C.flatMap(c=>c.w.map(w=>w[3])))];
+ for(let i=0;i<ts.length;i+=40){try{const r=await fetch('https://en.wikipedia.org/w/api.php?action=query&prop=pageimages&piprop=thumbnail&pithumbsize=480&redirects=1&format=json&formatversion=2&origin=*&titles='+encodeURIComponent(ts.slice(i,i+40).join('|')));
+ const q=(await r.json()).query,m={};(q.normalized||[]).forEach(n=>m[n.to]=n.from);(q.redirects||[]).forEach(n=>m[n.to]=m[n.from]||n.from);
+ q.pages.forEach(p=>{if(p.thumbnail)WT[m[p.title]||p.title]=p.thumbnail.source})}catch(e){}}
+ store.set('tqawt',JSON.stringify(WT))}
+const ALL=C.flatMap(c=>c.w);
+function home(){L=null;
+const X=lo=>(lo-119.9)*170+20,Y=la=>(25.45-la)*170+20;
+const out=[[121.55,25.30],[121.9,25.0],[121.85,24.6],[121.6,24.1],[121.5,23.5],[121.35,23.0],[121.0,22.4],[120.85,22.0],[120.7,22.3],[120.3,22.55],[120.15,23.0],[120.1,23.5],[120.2,24.0],[120.5,24.5],[120.9,24.85],[121.3,25.1]];
+const poly=out.map(p=>X(p[0])+','+Y(p[1])).join(' ');
+const pins=C.map((c,i)=>{const x=X(c.lo),y=Y(c.la),lk=i>S.done,dn=i<S.done;
+return `<g onclick="${lk?'':`start(${i})`}" style="cursor:pointer" opacity="${lk?.45:1}"><circle cx=${x} cy=${y} r=17 fill="${lk?'#999':c.c}" stroke="#fff" stroke-width=3 ${i==S.done?'class="pulse"':''}/><text x=${x} y=${y+6} text-anchor=middle font-size=17>${lk?'🔒':c.e}</text><text x=${x} y=${y+31} text-anchor=middle font-size=14 font-weight=700 fill="#223" stroke="#fff" stroke-width=3 paint-order=stroke>${i+1}.${c.n}${dn?' ⭐'+cityStars(i):S.lv[i]?' '+S.lv[i]+'/3':''}</text></g>`}).join('');
+$.innerHTML=`<h1>🇹🇼 台灣小旅行 進階版</h1><div class=top><span>⭐ ${S.stars}</span><span>已完成 ${S.done}/${C.length}</span></div><div class=card style="padding:6px">${S.done<C.length?`<button class="main lv" onclick="start(${S.done})">▶ 開始：${C[S.done].n}</button>`:''}<a href="index.html" style="display:block;margin:6px">⬅ 回到基礎版</a><small>也可以點地圖上發亮的景點 · 進階版</small>
+<svg viewBox="0 0 400 640" style="width:100%;max-height:75vh"><rect width=400 height=640 rx=18 fill="#bfe6ff"/><polygon points="${poly}" fill="#9fd88a" stroke="#4a8c3a" stroke-width=3 stroke-linejoin="round"/>${pins}</svg></div><div style="text-align:center"><button class=main id=ofl onclick="dl()">📥 下載離線包 (Offline)</button><div id=ofs><small></small></div></div>`}
+let L;
+function start(i){L=null;const c=C[i],d=S.lv[i]||0;
+ $.innerHTML=`<div class=top><button class=back onclick=home()>⬅ 地圖</button><span>⭐ ${S.stars}</span></div><div class=card><div class=big>${c.e}</div><h2>${c.n}</h2>${LV.map((t,n)=>`<button class="main lv" ${n>d?'disabled':''} onclick="play(${i},${n})">${n>d?'🔒 ':''}第 ${n+1} 關 · ${t}${S.best[i+'-'+n]?' ⭐'+S.best[i+'-'+n]:''}</button>`).join('')}</div>`}
+function play(i,n){const c=C[i];L={i,n,c,steps:[],k:0,hearts:5,combo:0,miss:new Set()};
+ const add=(t,ws)=>ws.forEach(w=>L.steps.push({t,w}));
+ if(n<2){const ws=c.w.slice(n*5,n*5+5);add('learn',ws);add('listen',sh(ws));add('read',sh(ws))}
+ else{add('spell',sh(c.w).slice(0,6));add('speak',sh(c.w).slice(0,3));add('write',sh(c.w).slice(0,2))}
+ L.words=n<2?c.w.slice(n*5,n*5+5):c.w;
+ next(0)}
+function hdr(){const p=L.k/L.steps.length*100;return `<div class=top><button class=back onclick=quit()>⬅ ${L.c.n} 第 ${L.n+1} 關</button><span>${'❤️'.repeat(L.hearts)}</span></div><div class=bar><i style="width:${p}%"></i></div>`}
+function next(d=1){L.k+=d;if(L.k>=L.steps.length)return end();const s=L.steps[L.k];$.innerHTML=hdr()+'<div id=q></div>';R[s.t](s,document.getElementById('q'))}
+function end(){const st=Math.max(1,L.hearts);const key=L.i+'-'+L.n,old=S.best[key]||0;S.stars+=Math.max(0,st-old);S.best[key]=Math.max(st,old);S.lv[L.i]=Math.max(S.lv[L.i]||0,L.n+1);if(L.n==2&&S.done==L.i)S.done=Math.min(C.length,L.i+1);save();
+ $.innerHTML=`<div class=card><div class=big>${'⭐'.repeat(st)}</div><h2>${L.c.n} ${L.n<2?'第 '+(L.n+1)+' 關過關':'全部完成了'}!</h2>${L.miss.size?`<p>要多練習：<b>${[...L.miss].join('、')}</b></p>`:'<p>全部答對，太棒了！</p>'}<p>${L.words.map(w=>w[0]+' '+w[1]).join('<br>')}</p>${L.n<2?`<button class=main onclick="play(${L.i},${L.n+1})">下一關 ➜</button>`:''}<button class=main onclick=home()>回到地圖</button></div>`}
+function wrong(){L.hearts--;L.combo=0;
+ const cur=L.steps[L.k];if(!L.miss.has(cur.w[0])){L.miss.add(cur.w[0]);L.steps.push({t:'read',w:cur.w,again:1})}if(L.hearts<=0){L.hearts=0;$.innerHTML=`<div class=card><div class=big>😅</div><h2>再試一次!</h2><button class=main onclick="play(${L.i},${L.n})">重新開始</button></div>`;return true}document.querySelector('.top span:last-child').textContent='❤️'.repeat(L.hearts)}
+function choose(q,opts,right,render,onok){q.innerHTML+=`<div class=opts>`+opts.map((o,i)=>`<button class=o data-i=${i}>${render(o)}</button>`).join('')+'</div>';
+ q.querySelectorAll('button.o').forEach(b=>b.onclick=()=>{const o=opts[b.dataset.i];if(o===right){b.classList.add('ok');q.querySelectorAll('button.o').forEach(x=>x.disabled=true);say(onok||right[0]);L.combo++;q.insertAdjacentHTML('beforeend',`<p class=fb role=status>✅ ${right[0]} ${right[1]} · ${right[3]}${L.combo>=3?`<br>🔥 連對 ${L.combo} 題`:''}</p>`);later(next,1300)}else{b.classList.add('no');b.disabled=true;wrong()}})}
+const R={
+learn(s,q){const w=s.w;q.innerHTML=`<div class=card><small>認識新詞 · New word (${L.c.n})</small>${pic(w,'l')}<div class=han>${w[0]}</div><div class=py>${w[1]}</div><div class=en>${w[3]}</div><button class=main onclick="say('${w[0]}')">🔊 聽聽看</button><br><button class=main style="background:#3a86ff" onclick="next()">下一個 ➜</button></div>`;say(w[0])},
+listen(s,q){const w=s.w;q.innerHTML=`<div class=card><small>聽一聽,選圖片</small><br><button class=main onclick="say('${w[0]}')">🔊</button><br><button class=skip onclick="this.textContent='${w[1]}'">聽不到聲音？看拼音</button></div>`;say(w[0]);
+ const o=sh([w,...sh(ALL.filter(x=>x[0]!=w[0]&&x[2]!=w[2])).slice(0,3)]);choose(q,o,w,x=>`${pic(x,'s')}`)},
+read(s,q){const w=s.w;q.innerHTML=`<div class=card><small>看拼音,選漢字 · Pinyin → 字</small><div class=py>${w[1]}</div></div>`;
+ const o=sh([w,...sh(ALL.filter(x=>x[0]!=w[0]&&x[2]!=w[2])).slice(0,3)]);choose(q,o,w,x=>x[0],w[0])},
+spell(s,q){const w=s.w,syl=w[1].split(' ');let got=[];
+ q.innerHTML=`<div class=card><small>把拼音排好 · Build the pinyin</small>${pic(w,'l')}<div class=han>${w[0]}</div><div id=sl></div><div id=tl></div></div>`;
+ const sl=q.querySelector('#sl'),tl=q.querySelector('#tl');
+ function draw(){sl.innerHTML=syl.map((_,i)=>`<span class=slot>${got[i]||''}</span>`).join('');
+  const rest=sh(syl.map((x,i)=>[x,i])).filter(([x,i])=>true);
+  tl.innerHTML='';const pool=tl._p||(tl._p=sh(syl.map((x,i)=>({x,i,u:false}))));
+  pool.forEach(t=>{if(t.u)return;const b=document.createElement('button');b.className='tile';b.textContent=t.x;b.onclick=()=>{if(t.x===syl[got.length]){t.u=true;got.push(t.x);say(t.x);if(got.length==syl.length){draw();say(w[0]);later(next,900);return}draw()}else{b.classList.add('no');wrong()}};tl.appendChild(b)})}
+ draw()},
+speak(s,q){const w=s.w;q.innerHTML=`<div class=card><small>說說看 · Say it!</small>${pic(w,'l')}<div class=han>${w[0]}</div><div class=py>${w[1]}</div><button class=main onclick="say('${w[0]}')">🔊 先聽</button><button class=main id=mic style="background:#e76f51">🎤 我來說</button><div id=fb></div><button class=skip onclick="next()">現在不方便說，跳過</button></div>`;
+ const fb=q.querySelector('#fb');const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ const self=()=>{fb.innerHTML='<p>你說得好嗎?</p><button class=main onclick="next()">👍 很好</button><button class=main style="background:#999" onclick="say(\''+w[0]+'\')">🔁 再聽</button>'};
+ q.querySelector('#mic').onclick=()=>{if(!SR||!navigator.onLine)return self();const r=new SR();r.lang='zh-TW';r.onresult=e=>{const t=e.results[0][0].transcript;const norm=x=>x.replace(/臺/g,'台').replace(/[^\p{L}\p{N}]/gu,'');if(norm(t).includes(norm(w[0]))){fb.innerHTML='🎉 '+t;later(next,900)}else{fb.innerHTML='聽到: '+t+' 再試一次';}};r.onerror=self;r.onnomatch=self;r.start();fb.textContent='🎧 ...'}},
+write(s,q){const w=s.w;q.innerHTML=`<div class=card><small>描一描 · Trace the word</small><div class=py>${w[1]}</div><div style="position:relative;display:inline-block"><canvas id=cv width=300 height=${Math.max(120,Math.min(300,w[0].length*80))}></canvas></div><br><button class=main style="background:#999" id=cl>清除</button><button class=main id=dn>完成 ✔</button></div>`;
+ const cv=q.querySelector('#cv'),x=cv.getContext('2d');
+ const fs=Math.min(120,Math.floor(300/Math.min(w[0].length,3)));x.font=`${fs}px "Noto Sans TC",serif`;x.fillStyle='#ddd';x.textBaseline='top';
+ let cx=0,cy=0;for(const ch of w[0]){if(cx+fs>300){cx=0;cy+=fs}x.fillText(ch,cx,cy);cx+=fs}
+ x.strokeStyle='#c0392b';x.lineWidth=6;x.lineCap='round';let d=false;
+ const p=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height]};
+ cv.onpointerdown=e=>{d=true;x.beginPath();x.moveTo(...p(e))};cv.onpointermove=e=>{if(d){x.lineTo(...p(e));x.stroke()}};cv.onpointerup=()=>d=false;
+ q.querySelector('#cl').onclick=()=>R.write(s,q);q.querySelector('#dn').onclick=()=>{say(w[0]);next()}}};
+
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js');
+async function dl(){const s=document.querySelector('#ofs small');
+ if(!location.protocol.startsWith('http')){s.textContent='直接開檔就能離線玩（沒網路時用表情圖示）。要離線看照片，請放到 https 網站再下載。';return}
+ if(!('caches' in window)){s.textContent='請用 https 網址開啟才能下載照片';return}
+ if(!navigator.onLine){s.textContent='現在沒有網路，連上後再下載照片';return}
+ s.textContent='準備中…';await loadWT();const us=[...new Set([...Object.values(WT),...Object.values(PH)])];let n=0;const ca=await caches.open('tq-img');let bad=0;
+ for(const u of us){try{await ca.put(new Request(u,{mode:'no-cors'}),await fetch(u,{mode:'no-cors',referrerPolicy:'no-referrer'}))}catch(e){bad++}n++;s.textContent='下載中 '+n+'/'+us.length}
+ s.textContent=bad||!us.length?'有 '+bad+' 張照片沒下載成功，請再試一次（遊戲仍可離線玩）':'✅ 完成！照片已存好'}
+home();loadWT();
+</script></body></html>
